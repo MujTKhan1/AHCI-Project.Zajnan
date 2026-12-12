@@ -1,0 +1,27 @@
+/* ClearSight design tokens and helper classes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f4f4f4);--mute:light-dark(#4a4a4a,#b8b8b8);--line:light-dark(#d4d4d4,#333);--panel:light-dark(#f3f4f2,#171717);--accent:#b8f5d0;--accent-ink:#05301b;--hi:light-dark(#0a7a4b,#62e3a3);--med:light-dark(#8f5400,#f3bb52);--lo:light-dark(#bf1230,#ff8090);--focus:light-dark(#0b0b0b,#b8f5d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.hc{--bg:#000;--ink:#fff;--mute:#fff;--line:#fff;--panel:#000;--accent:#ffe600;--accent-ink:#000;--hi:#7dff9f;--med:#ffe600;--lo:#ff9a9a;--focus:#ffe600}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Space Grotesk","Atkinson Hyperlegible",sans-serif}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.rm *,.rm *::before{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.btn{min-height:44px;display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .9rem;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700}
+.btn:hover{background:var(--panel)}
+.btn-p{background:var(--ink);color:var(--bg)}
+.btn-p:hover{background:var(--ink);opacity:.88}
+.btn-a{background:var(--accent);color:var(--accent-ink);border-color:var(--accent-ink)}
+.chip{min-height:44px;display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .8rem;border-radius:999px;border:2px solid var(--line);font-weight:700}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=text],select,textarea{font-size:16px;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);padding:.4rem .7rem}
+input[type=range]{accent-color:var(--ink);width:100%;min-height:32px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:.45rem .5rem;text-align:left;white-space:nowrap}
+.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.tree [role=treeitem]{border-radius:10px}
+.tree [role=treeitem]:focus{outline:3px solid var(--focus)}

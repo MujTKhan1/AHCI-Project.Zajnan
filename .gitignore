@@ -1,0 +1,16 @@
+# local tooling
+.claude/
+__pycache__/
+*.pyc
+
+# LaTeX build output
+*.aux
+*.log
+*.out
+*.pdf
+*.synctex.gz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

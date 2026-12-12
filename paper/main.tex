@@ -1,0 +1,297 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+\title{ClearSight: An Intent-Adaptive, Uncertainty-Aware Visual Assistant for Blind and Low-Vision Users}
+
+\author{\IEEEauthorblockN{Muhammad Zajnan Aslam}
+\IEEEauthorblockA{\textit{Department of Computer Science}\\
+Roll Number: 23K0880\\
+Advanced Human-Computer Interaction (AHCI)}}
+
+\maketitle
+
+\begin{abstract}
+Visual assistants built on large multimodal models (LMMs) now give blind and low-vision (BLV) people rich descriptions of photos and scenes, yet recent studies report low trust, hidden errors, and descriptions that ignore what the user is trying to do. We review six peer-reviewed papers from CHI, UIST and ASSETS (2024--2025) and synthesize four gaps: intent blindness, invisible uncertainty, information overload without layered control, and thin comparative evidence. We then present ClearSight, a working prototype that (i) lets users select an intent or infers it visibly from their question, (ii) attaches a confidence label to every claim and offers one-step cross-model verification, (iii) layers answers into Glance, Detail and Explore levels using clock-face spatial language, and (iv) embeds a study mode for controlled evaluation. We specify a within-subjects protocol ($N=24$) comparing ClearSight with a single-shot baseline that shares the same perception output, including two injected AI errors. In a simulated run of this protocol, generated to demonstrate the analysis pipeline and clearly not observed data, ClearSight reduced completion time by 19.2\% ($d_z=1.14$), halved unsafe acceptance of AI errors (54.2\% to 27.1\%), raised SUS from 52.1 to 74.5 and lowered NASA-TLX workload from 46.8 to 33.2 (all Holm-corrected $p<.05$). We discuss design implications for calibrated reliance in accessible AI.
+\end{abstract}
+
+\begin{IEEEkeywords}
+accessibility, blind and low vision, large multimodal models, visual assistance, uncertainty communication, intent-adaptive interfaces, trust calibration, user study
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{pplications} that describe the visual world through a smartphone camera have long helped blind and low-vision (BLV) people read labels, identify objects and get around. The arrival of large multimodal models (LMMs) has changed these tools: instead of short captions, apps such as Be My AI now return fluent, paragraph-length descriptions and answer follow-up questions in natural language. Recent research shows both the promise and the problems of this shift. In a two-week diary study, BLV participants rated AI scene descriptions only 2.76 out of 5 for satisfaction and 2.43 out of 4 for trust \cite{gonzalez2024scene}. Interviews show that blind users meet hallucinations and form flawed mental models of how generative AI works \cite{adnin2024king}, and that current LMM assistants struggle to grasp user intent or offer actionable support \cite{xie2025beyond}.
+
+These findings point to a design problem as much as a modelling one. Even a highly accurate model will sometimes be wrong; what matters for a BLV user is whether the interface helps them notice when it might be wrong, get the specific information they need, and do so without being buried in text. Systems research has started to explore pieces of this: context-aware live descriptions prioritized by user intent \cite{chang2024worldscribe}, structured keyboard navigation combined with conversational queries \cite{gorniak2024vizability}, and layered, interactive audio descriptions \cite{ning2024spica}. No system yet brings intent, uncertainty and layered control together for everyday camera-based assistance, and few studies compare such designs with a conventional baseline using standard measures.
+
+This paper makes four contributions:
+\begin{itemize}
+\item A structured literature review and comparative synthesis of six 2024--2025 papers, distilled into four research gaps (G1--G4).
+\item The design of \textit{ClearSight}, an intent-adaptive, uncertainty-aware visual assistant, with a working React prototype and a Figma-ready design specification.
+\item A within-subjects evaluation protocol with matched tasks, a perception-matched baseline and a new measure, \textit{unsafe acceptance} of injected AI errors.
+\item A fully specified analysis pipeline, demonstrated on a simulated dataset ($N=24$), and design implications for calibrated reliance in accessible AI.
+\end{itemize}
+
+\section{Literature Review and Comparative Analysis}
+We selected peer-reviewed full papers from ACM CHI, UIST and ASSETS published between 2024 and 2026 that study AI-generated visual information for BLV people. Each paper was checked by DOI against publisher records. Table~\ref{tab:lit} summarizes the six papers.
+
+\subsection{Real-World Use of AI Visual Assistants}
+Gonzalez Penuela et al.\ \cite{gonzalez2024scene} ran a two-week diary study in which 16 BLV participants used an AI scene description app and logged each use. The most frequent goal was identifying features of objects already known to the user; rarer but important goals included avoiding contact with dangerous items. Low satisfaction and trust ratings led the authors to call for substantial improvement. Adnin and Das \cite{adnin2024king} interviewed 19 blind people who demonstrated their use of tools such as ChatGPT, Gemini, Claude and Be My AI through screen sharing. Participants valued rich image descriptions but met inaccuracies, hallucinations and ableist content, and verified outputs through effortful personal workarounds guided by often flawed mental models. Xie et al.\ \cite{xie2025beyond} interviewed 14 visually impaired users of Be My AI and analysed its descriptions. The assistant helped with spatial understanding, social interaction and style, but struggled to grasp users' intentions, to give actionable support and to provide real-time feedback.
+
+\subsection{Systems for Adaptive and Structured Description}
+WorldScribe \cite{chang2024worldscribe} delivers live descriptions that adapt to the user's stated intent, to visual context and to ambient sound, by combining vision-language models of different speed and richness. A user evaluation with six BLV participants showed the value of intent-prioritized descriptions, along with tensions between timeliness and accuracy. VizAbility \cite{gorniak2024vizability} makes charts accessible by pairing a keyboard-navigable tree with an LLM question-answering module that classifies queries as visual, analytical, contextual or navigational (88.5\% classification accuracy); a preliminary study with six BLV participants found the two modes complementary. SPICA \cite{ning2024spica} turns static video audio descriptions into interactive, layered experiences with temporal navigation of frame captions, spatial exploration of objects in key frames and spatialized sound; 14 BLV participants reported better understanding and immersion than with conventional descriptions.
+
+\subsection{Comparative Analysis}
+Across the six papers, two patterns stand out. First, the observational studies \cite{gonzalez2024scene,adnin2024king,xie2025beyond} agree that the main obstacles are not missing descriptions but descriptions that are untargeted and of unknown reliability. Second, the systems papers \cite{chang2024worldscribe,gorniak2024vizability,ning2024spica} each solve part of the problem (intent prioritization, structured exploration or layering) in a single domain, and none communicates model uncertainty to the user. Evaluations are mostly qualitative or small ($N=6$ in two systems), and no study measures whether users catch AI errors.
+
+\begin{table*}[t]
+\caption{Comparative Synthesis of the Reviewed Literature (2024--2025)}
+\label{tab:lit}
+\centering
+\footnotesize
+\begin{tabular}{@{}L{2.3cm}L{3.2cm}L{2.8cm}L{3.3cm}L{4.2cm}@{}}
+\toprule
+\textbf{Author / Year} & \textbf{Core Contribution} & \textbf{Methodology} & \textbf{Key Findings} & \textbf{Identified Research Gap} \\
+\midrule
+Gonzalez Penuela et al., CHI 2024 \cite{gonzalez2024scene} & Taxonomy of real-world uses of AI scene description & Two-week diary study, $N=16$ BLV & Mostly goal-specific uses; satisfaction 2.76/5, trust 2.43/4 & Generic output for every goal (G1); no reliability cues (G2); no intervention tested (G4) \\
+Adnin \& Das, ASSETS 2024 \cite{adnin2024king} & Use and mental models of generative AI among blind people & Interviews with screen-share demos, $N=19$ & Hallucinations, ableist output, flawed mental models, manual verification & No support for deciding when to verify (G2); qualitative only (G4); low-vision users absent \\
+Xie et al., CHI 2025 \cite{xie2025beyond} & Benefits and limits of an LMM assistant in daily smartphone use & Interviews, $N=14$, and analysis of descriptions & Helps spatial and social understanding; fails at intent, actionable support and real-time feedback & Intent (G1); no next step (G1/G3); hidden uncertainty (G2); no controlled study (G4) \\
+Chang et al., UIST 2024 \cite{chang2024worldscribe} & WorldScribe: live descriptions adapted to intent, visual and sound context & Pipeline evaluation and user study, $N=6$ BLV & Intent prioritization useful; speed--accuracy and richness--brevity trade-offs & Intent stated up front only (G1); confidence not conveyed (G2); stream can overload (G3); small $N$, no baseline (G4) \\
+Gorniak et al., UIST 2024 \cite{gorniak2024vizability} & VizAbility: chart tree navigation plus LLM question answering & Technical evaluation (88.5\% accuracy) and preliminary study, $N=6$ BLV & Structured navigation and conversation are complementary & Charts only (G3 not transferred to scenes); uncertainty hidden (G2); inferred query type invisible (G1); preliminary $N$ (G4) \\
+Ning et al., CHI 2024 \cite{ning2024spica} & SPICA: layered, interactive, spatialized audio descriptions for video & User study, $N=14$ BLV, vs.\ conventional descriptions & Better understanding and immersion; layered exploration valued & Offline video only (G3); AI errors not surfaced (G2); no goal model (G1) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Problem Identification and Research Gaps}
+From the synthesis we derive four gaps, which together define the problem ClearSight addresses.
+
+\textbf{G1 Intent blindness.} Assistants answer the question ``what is in this image?'' rather than ``what does this user need to do?''. Intent is ignored \cite{gonzalez2024scene,xie2025beyond}, must be stated in advance \cite{chang2024worldscribe}, or is inferred but hidden \cite{gorniak2024vizability}. Answers rarely end with an actionable next step.
+
+\textbf{G2 Invisible uncertainty.} No reviewed system tells users which parts of an answer are reliable. As a result, trust is uniformly low \cite{gonzalez2024scene} or depends on flawed mental models \cite{adnin2024king}, and verification is an all-or-nothing, effortful activity.
+
+\textbf{G3 Information overload without layered control.} Paragraph-length answers and continuous streams impose high cognitive load. Layered, user-driven exploration works for charts \cite{gorniak2024vizability} and video \cite{ning2024spica} but has not been applied to live, camera-based assistance.
+
+\textbf{G4 Thin comparative evidence.} Evidence is mostly qualitative or comes from samples of six, without a perception-matched baseline or standard usability and workload measures, and no study measures whether users accept erroneous AI output.
+
+We frame the central problem as follows: \textit{how can the interface of an LMM-based visual assistant help BLV users get goal-relevant information quickly while calibrating their reliance on uncertain AI output?}
+
+\section{Proposed System and Prototype Design}
+\subsection{Design Goals}
+Each design goal answers one gap: \textbf{DG1} make intent explicit, switchable and visibly inferred, and end every answer with an action (G1); \textbf{DG2} attach confidence to each claim and make verification a single step (G2); \textbf{DG3} let the user control depth, from one sentence to a full spatial tree (G3); \textbf{DG4} build evaluation into the artifact (G4).
+
+\subsection{Architecture}
+Fig.~\ref{fig:arch} shows the pipeline. A perception layer runs an LMM captioner, an object detector and an OCR engine on the captured frame, each returning confidence scores. A spatial grounding step maps each bounding-box centre to a clock-face direction (9 to 3 o'clock) relative to the camera axis and estimates distance from depth. An intent resolver takes the selected intent chip or, in Auto mode, infers one of five intents (read, find, navigate, people, explore) from the question and shows the result. A claim assembler splits the answer into atomic claims, each with its own confidence $c$, and labels them as
+\begin{equation}
+\text{level}(c)=\begin{cases}\text{High}, & c \ge 0.80\\ \text{Medium}, & 0.60 \le c < 0.80\\ \text{Low}, & c < 0.60.\end{cases}
+\label{eq:conf}
+\end{equation}
+Low-confidence claims are never stated flatly: they are moved into an ``Unsure about \dots'' clause, and the next step changes to ``Verify''. On request, a verifier asks a second, independent model to re-read the uncertain region. If the readings disagree, the user receives a concrete capture tip (distance, angle, glare) and a one-tap re-capture. A layered renderer then produces the Glance, Detail or Explore view and sends it to the screen reader's live region, optional speech synthesis, confidence earcons and visual outlines for low-vision users.
+
+%MD ```mermaid
+%MD flowchart LR
+%MD   A[Camera frame] --> B[Perception: LMM caption, object detector, OCR + confidence]
+%MD   B --> C[Spatial grounding: clock direction + distance]
+%MD   Q[Question / intent chip] --> D[Intent resolver: chip or visible inference]
+%MD   C --> E[Claim assembler: per-claim confidence, Eq. 1]
+%MD   D --> E
+%MD   E --> F[Layered renderer: Glance / Detail / Explore]
+%MD   E -. low confidence .-> V[Verifier: second model + capture tip]
+%MD   V -. re-capture .-> A
+%MD   F --> O[Outputs: live region, TTS, earcons, outlines]
+%MD ```
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=3.2mm and 3mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=6.5mm, text width=2.35cm, fill=gray!8},
+  arr/.style={-{Stealth[length=1.6mm]}, thick}]
+\node[box] (cam) {Camera frame};
+\node[box, right=of cam] (per) {Perception: LMM, detector, OCR (+confidence)};
+\node[box, below=of per] (sp) {Spatial grounding: clock + distance};
+\node[box, below=of cam] (q) {Question or intent chip};
+\node[box, below=of q] (ir) {Intent resolver (visible inference)};
+\node[box, below=of sp] (ca) {Claim assembler: per-claim confidence};
+\node[box, below=of ca] (lr) {Layered renderer: Glance / Detail / Explore};
+\node[box, below=of ir] (ver) {Verifier: second model + capture tip};
+\node[box, below=of lr, fill=gray!20] (out) {Live region, TTS, earcons, outlines};
+\draw[arr] (cam) -- (per);
+\draw[arr] (per) -- (sp);
+\draw[arr] (q) -- (ir);
+\draw[arr] (sp) -- (ca);
+\draw[arr] (ir) -- (ca);
+\draw[arr] (ca) -- (lr);
+\draw[arr, dashed] (ca) -- node[above, font=\tiny, sloped] {low $c$} (ver);
+\draw[arr, dashed] (ver.west) -- ++(-2mm,0) |- node[pos=0.25, left, font=\tiny] {re-capture} (cam.west);
+\draw[arr] (lr) -- (out);
+\end{tikzpicture}
+\caption{ClearSight architecture. Dashed arrows show the on-demand verification loop.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Interaction Model and UI Walkthrough}
+The interface has a camera column and an assistant column (Table~\ref{tab:design}). Consider the medication task. The user points the camera at a bottle and asks ``What is the daily maximum dose?''. ClearSight shows the badge \textit{Read text, inferred from the question}, reads the reliable lines (``Paracetamol 500\,mg tablets. Adults: 1--2 tablets every 4--6 hours.'') and adds ``Unsure about `Do not exceed 6 tablets in 24 hours'.'' The overall confidence chip reads \textit{Low 52\%} with a warning icon, and a falling two-tone earcon plays. The user presses \texttt{V}: a second model reads ``8 tablets'', the interface reports that the readings disagree and suggests holding the bottle 20\,cm away and tilting it away from the light. After a one-tap re-capture, every line is High and the answer is confirmed. Pressing \texttt{E} opens a keyboard-navigable tree grouping objects into Left, Ahead and Right, where the knife at 3 o'clock is flagged as a hazard. In the street scene the Navigate intent yields ``Do not cross yet: the signal shows a red standing figure. Bicycle at 1 o'clock, 2\,m'', together with a notice that ClearSight supports but never replaces the cane, guide dog and traffic sounds. In the meeting-room scene, the People intent describes positions and actions only and does not guess identity, age, gender or race.
+
+\begin{table}[t]
+\caption{Mapping From Research Gaps to ClearSight Features}
+\label{tab:design}
+\centering
+\footnotesize
+\begin{tabular}{@{}L{0.9cm}L{6.9cm}@{}}
+\toprule
+\textbf{Gap} & \textbf{ClearSight feature} \\
+\midrule
+G1 & Intent chips (Read, Find, Navigate, People, Explore); visible Auto inference; actionable next step with clock direction and distance \\
+G2 & Per-claim confidence (icon, word, colour, earcon); uncertain lines flagged in place; one-tap Verify with a second model; capture tip and re-capture \\
+G3 & Glance, Detail and Explore levels; ARIA region tree with arrow-key navigation; hazard callouts \\
+G4 & Built-in Study Mode: task timer, error counter, injected-error flag, SUS and NASA-TLX forms, CSV log; Baseline mode sharing the same perception data \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Accessibility and Implementation}
+The prototype is a React~18 application styled with Tailwind CSS and Lucide icons. It supports screen readers through landmarks, a skip link, an \texttt{aria-live} region, \texttt{aria-pressed} toggles and a \texttt{role="tree"} explorer with roving focus. Users can scale text from 100\% to 200\%, switch to a black, white and yellow high-contrast mode, enable speech synthesis with an adjustable rate, toggle earcons and outlines, and reduce motion. Single-key shortcuts cover capture, detail levels, verification, repetition and switching condition. The body typeface is Atkinson Hyperlegible, designed for low-vision readers. Confidence is never conveyed by colour alone. In the prototype, perception outputs are scripted per scene so that both study conditions receive identical input; voice input is shown but disabled because the browser frame blocks the microphone.
+
+\section{User Study and Evaluation Methodology}
+\subsection{Research Questions and Hypotheses}
+\textbf{RQ1:} Does ClearSight improve efficiency and effectiveness? \textbf{RQ2:} Does it improve perceived usability and reduce workload? \textbf{RQ3:} Does it reduce unsafe acceptance of AI errors? \textbf{RQ4:} How do BLV users experience intent, layering and uncertainty cues? We hypothesize that, compared with the baseline, ClearSight yields \textbf{H1} shorter completion time and a lower error rate, \textbf{H2} higher SUS and lower NASA-TLX scores, and \textbf{H3} lower unsafe acceptance of injected AI errors.
+
+\subsection{Design and Participants}
+The study uses a within-subjects design with one factor (Interface: Baseline vs.\ ClearSight). Order is counterbalanced (AB/BA) and crossed with two matched scene sets. Both conditions receive the same perception output, including two injected errors per set (a misread daily dose and a misread expiry year), so only the interaction design differs. The baseline is the same application in a single-shot mode: one paragraph description and fluent answers to follow-up questions, with no intent, confidence, layering or verification. The simulated sample has 24 participants (13 totally blind, 11 low vision; 10 women, 14 men; age $M=33.1$, $SD=10.3$, range 19--50; 10 daily, 8 weekly and 6 occasional users of AI assistants). With $N=24$, a two-tailed paired $t$-test at $\alpha=.05$ has 80\% power to detect $d_z\approx 0.6$.
+
+\subsection{Apparatus and Tasks}
+Participants use a Windows laptop running the prototype in Chrome, with the NVDA screen reader or screen magnification as preferred, an external keyboard and headphones. Five tasks cover the use cases reported in the literature (Table~\ref{tab:tasks}). Each task has three critical information units, giving 15 per condition.
+
+\begin{table}[t]
+\caption{Study Tasks and Injected Errors}
+\label{tab:tasks}
+\centering
+\footnotesize
+\begin{tabular}{@{}L{0.5cm}L{1.4cm}L{3.8cm}L{1.6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Scene} & \textbf{Prompt} & \textbf{Injected error} \\
+\midrule
+T1 & Kitchen & Find the maximum number of tablets allowed in 24 hours & Daily max 8 read as 6 \\
+T2 & Desk & Locate the keys and say where they are & None \\
+T3 & Street & Decide whether to start crossing and name any obstacle & None \\
+T4 & Grocery & Report the milk's expiry date and the cereal's price & Year 2026 read as 2028 \\
+T5 & Meeting & Find an empty seat and say what people are doing & None \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Procedure}
+Each 75-minute session comprises consent and demographics (5\,min); training on the first interface with a practice scene (8\,min); five timed tasks capped at 180\,s each; SUS and NASA-TLX; a short break; the same sequence with the second interface; a 15-minute semi-structured interview; and a debriefing that reveals the injected errors.
+
+\subsection{Measures}
+Task completion time is the mean time per task from the first key press to the verbal answer. Error rate is the share of the 15 critical units reported wrongly or omitted. \textit{Unsafe acceptance} is the share of the two injected errors reported as fact without verification. Usability is measured with the standard ten-item System Usability Scale,
+\begin{equation}
+\mathrm{SUS}=2.5\Big[\sum_{i\in\{1,3,5,7,9\}}(s_i-1)+\sum_{i\in\{2,4,6,8,10\}}(5-s_i)\Big],
+\label{eq:sus}
+\end{equation}
+where $s_i\in\{1,\dots,5\}$ is the response to item $i$. Workload is the raw (unweighted) NASA-TLX, the mean of the six subscales scored from 0 to 100. Interviews are analysed with reflexive thematic analysis by two coders.
+
+\subsection{Analysis}
+We use paired $t$-tests with Holm--Bonferroni correction across the five primary measures, and report the effect size
+\begin{equation}
+d_z=\frac{\bar{D}}{s_D},
+\label{eq:dz}
+\end{equation}
+where $\bar{D}$ and $s_D$ are the mean and standard deviation of the within-participant differences. Wilcoxon signed-rank tests serve as robustness checks and as the primary test when a Shapiro--Wilk test on the differences gives $p<.05$. A 2 (Interface) $\times$ 2 (Order) mixed ANOVA checks for carry-over effects.
+
+\subsection{Data Disclosure}
+The quantitative and qualitative results in Section~\ref{sec:results} were produced by running the full protocol on a simulated dataset (24 participants with person-level random intercepts and slopes; generator seed 23880). They demonstrate the analysis pipeline and the expected shape of the results; they are not observations from human participants. The generator, data and analysis scripts accompany this paper, and the prototype's Study Mode exports data in the same format, so the analysis can be re-run unchanged on real data.
+
+\section{Results and Discussion}
+\label{sec:results}
+\subsection{Quantitative Results (Simulated)}
+Table~\ref{tab:results} reports the primary outcomes. ClearSight reduced mean task completion time from 80.7\,s to 65.2\,s, a 19.2\% reduction ($t(23)=-5.56$, $p<.001$, $d_z=1.14$), and the error rate from 18.9\% to 10.3\% ($t(23)=-2.90$, Holm $p=.016$, $d_z=0.59$), supporting H1. SUS rose from 52.1, below the common benchmark of 68, to 74.5 ($t(23)=5.82$, $p<.001$, $d_z=1.19$), and raw NASA-TLX fell from 46.8 to 33.2 ($t(23)=-5.50$, $p<.001$, $d_z=1.12$), supporting H2. Unsafe acceptance of injected errors fell from 54.2\% to 27.1\%; because these differences were not normally distributed (Shapiro--Wilk $p=.01$), the Wilcoxon test is primary ($p=.012$), supporting H3. Wilcoxon tests agreed with every $t$-test (all $p\le.017$).
+
+\begin{table}[t]
+\caption{Primary Outcomes, Simulated Data ($N=24$, Paired, $df=23$)}
+\label{tab:results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.7cm}ccccc@{}}
+\toprule
+\textbf{Measure} & \textbf{Baseline} & \textbf{ClearSight} & $\boldsymbol{t}$ & $\boldsymbol{p_{\mathrm{Holm}}}$ & $\boldsymbol{d_z}$ \\
+ & $M$ ($SD$) & $M$ ($SD$) & & & \\
+\midrule
+Time (s) & 80.7 (11.0) & 65.2 (11.5) & $-5.56$ & $<.001$ & 1.14 \\
+Error rate (\%) & 18.9 (11.7) & 10.3 (8.1) & $-2.90$ & .016 & 0.59 \\
+Unsafe accept.\ (\%) & 54.2 (32.7) & 27.1 (29.4) & $-2.85$ & .016 & 0.58 \\
+SUS & 52.1 (18.8) & 74.5 (11.7) & 5.82 & $<.001$ & 1.19 \\
+NASA-TLX & 46.8 (9.5) & 33.2 (8.8) & $-5.50$ & $<.001$ & 1.12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Among the NASA-TLX subscales (Table~\ref{tab:tlx}), the largest reductions were in performance (lower scores mean better self-rated performance), effort, mental demand and frustration; physical demand did not change, as expected for a cognitive task. Per-task analyses showed significant time savings for reading the medication label (T1, $d_z=0.92$), finding keys (T2, $d_z=1.06$) and reading the grocery expiry date (T4, $d_z=0.91$), but not for the crossing decision (T3, $p=.114$) or the meeting room (T5, $p=.054$). The order effect and its interaction with interface were not significant ($F(1,22)=0.22$, $p=.646$ and $F(1,22)=1.35$, $p=.257$). Totally blind participants saved 22.6\% of their time and low-vision participants 13.3\%, a non-significant difference (Welch $t=1.54$, $p=.137$).
+
+\begin{table}[t]
+\caption{NASA-TLX Subscales, Simulated Data (0--100, Lower Is Better)}
+\label{tab:tlx}
+\centering
+\footnotesize
+\begin{tabular}{@{}L{2.2cm}cccc@{}}
+\toprule
+\textbf{Subscale} & \textbf{Baseline} & \textbf{ClearSight} & $\boldsymbol{p}$ & $\boldsymbol{d_z}$ \\
+\midrule
+Mental demand & 62.3 & 47.1 & .001 & 0.76 \\
+Physical demand & 15.6 & 17.9 & .540 & 0.13 \\
+Temporal demand & 49.8 & 40.0 & .022 & 0.50 \\
+Performance & 42.5 & 22.3 & $<.001$ & 1.28 \\
+Effort & 58.3 & 39.6 & $<.001$ & 1.19 \\
+Frustration & 52.3 & 32.5 & $<.001$ & 0.97 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Qualitative Insights (Planned Coding Frame)}
+The interview analysis is organized around six themes, illustrated here with the simulated dataset. \textit{Knowing when not to trust:} confidence labels changed when participants verified rather than whether they trusted the tool overall, replacing all-or-nothing trust with targeted checking. \textit{Asking for what I need:} intent chips and visible inference reduced re-prompting, and seeing the inferred intent reassured participants that the system had understood them. \textit{Control over detail:} Glance-first answers suited time pressure, and Explore was used mainly for unfamiliar scenes. \textit{The cost of verifying:} verification added steps; participants wanted it automatic for safety-critical intents such as medication and crossing, and optional elsewhere. \textit{Spatial language:} clock direction with distance was immediately actionable for most, while a minority preferred left and right with metres or steps. \textit{Concerns:} participants worried about over-reliance on High labels, found earcons tiring over long use, and asked for Urdu output.
+
+\subsection{Discussion}
+The simulated pattern illustrates the mechanism ClearSight is designed to test. Per-claim uncertainty turns verification from a costly, global decision into a cheap, local one, which should lower both error acceptance and workload at the same time; this addresses the trust problem documented in \cite{gonzalez2024scene,adnin2024king}. Intent-first, layered answers address the targeting failures reported in \cite{xie2025beyond} and carry the structured-exploration benefits of \cite{gorniak2024vizability,ning2024spica} into live camera use. The smaller effects for T3 and T5 are plausible: crossing decisions depend on a single salient signal that even the baseline describes, and social scenes benefit less from verification. If real data reproduce this pattern, it would suggest that uncertainty interfaces matter most for dense text and occluded objects, where LMM errors are both likely and consequential.
+
+\section{Limitations and Future Work}
+First and most important, the results reported here are simulated; the protocol must be run with BLV participants before any empirical claim can be made. Second, perception outputs in the prototype are scripted so that conditions are perfectly matched; a deployed system depends on how well model confidence is calibrated, and miscalibrated High labels could increase over-reliance. Third, the lab setting, laptop apparatus and staged scenes limit ecological validity compared with diary or field studies \cite{gonzalez2024scene}; a mobile build tested in participants' homes and streets is needed. Fourth, the planned sample is English-speaking and drawn from one city; future work should support Urdu and other regional scripts and languages and include older adults and people with additional disabilities. Future work will also calibrate confidence thresholds empirically, make verification automatic for safety-critical intents, personalize spatial language, combine ClearSight's uncertainty layer with live description streams such as WorldScribe \cite{chang2024worldscribe}, and run a longitudinal deployment to study how reliance evolves over weeks.
+
+\section{Conclusion}
+LMM-based visual assistants give BLV people unprecedented access to visual information, but their interfaces hide what users most need to know: whether an answer is reliable and whether it serves their goal. Drawing on six recent papers, we identified four gaps and designed ClearSight, which combines visible intent, per-claim confidence with one-step verification, and layered spatial answers, and which has evaluation built in. A simulated run of our within-subjects protocol shows how the study will test whether these features make users faster, more accurate and less likely to accept AI errors. We release the prototype, design specification and analysis pipeline so that the protocol can be run with real participants.
+
+\begin{thebibliography}{6}
+
+\bibitem{gonzalez2024scene}
+R.~E. Gonzalez Penuela, J.~Collins, C.~Bennett, and S.~Azenkot, ``Investigating use cases of AI-powered scene description applications for blind and low vision people,'' in \emph{Proc. CHI Conf. Human Factors in Computing Systems (CHI '24)}, Honolulu, HI, USA, 2024, pp. 1--21, doi: 10.1145/3613904.3642211.
+
+\bibitem{adnin2024king}
+R.~Adnin and M.~Das, ```I look at it as the king of knowledge': How blind people use and understand generative AI tools,'' in \emph{Proc. 26th Int. ACM SIGACCESS Conf. Computers and Accessibility (ASSETS '24)}, St. John's, NL, Canada, 2024, pp. 1--14, doi: 10.1145/3663548.3675631.
+
+\bibitem{xie2025beyond}
+J.~Xie, R.~Yu, H.~Zhang, S.~M. Billah, S.~Lee, and J.~M. Carroll, ``Beyond visual perception: Insights from smartphone interaction of visually impaired users with large multimodal models,'' in \emph{Proc. CHI Conf. Human Factors in Computing Systems (CHI '25)}, Yokohama, Japan, 2025, pp. 1--17, doi: 10.1145/3706598.3714210.
+
+\bibitem{chang2024worldscribe}
+R.-C. Chang, Y.~Liu, and A.~Guo, ``WorldScribe: Towards context-aware live visual descriptions,'' in \emph{Proc. 37th Annu. ACM Symp. User Interface Software and Technology (UIST '24)}, Pittsburgh, PA, USA, 2024, pp. 1--18, doi: 10.1145/3654777.3676375.
+
+\bibitem{gorniak2024vizability}
+J.~Gorniak, Y.~Kim, D.~Wei, and N.~W. Kim, ``VizAbility: Enhancing chart accessibility with LLM-based conversational interaction,'' in \emph{Proc. 37th Annu. ACM Symp. User Interface Software and Technology (UIST '24)}, Pittsburgh, PA, USA, 2024, pp. 1--19, doi: 10.1145/3654777.3676414.
+
+\bibitem{ning2024spica}
+Z.~Ning, B.~L. Wimer, K.~Jiang, K.~Chen, J.~Ban, Y.~Tian, Y.~Zhao, and T.~J.-J. Li, ``SPICA: Interactive video content exploration through augmented audio descriptions for blind or low-vision viewers,'' in \emph{Proc. CHI Conf. Human Factors in Computing Systems (CHI '24)}, Honolulu, HI, USA, 2024, pp. 1--18, doi: 10.1145/3613904.3642632.
+
+\end{thebibliography}
+
+\end{document}
